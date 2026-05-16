@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Tammira" />
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+<meta name="format-detection" content="telephone=no" />
+<title>Tammira — Clinical Nurse Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+body { overflow: hidden; background: #F5F7FA; color: #0A0A0A; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #A3A3A3; }
+
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(34,197,94,0); }
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+svg { display: block; }
+button, textarea, input, select { font-family: 'Inter', sans-serif; }
+
+/* Display font for major headings */
+.t-display { font-family: 'DM Sans', 'Inter', sans-serif; letter-spacing: -0.4px; }
+
+/* Tweaks panel */
+.tweaks-panel {
+  position: fixed; bottom: 20px; right: 20px; z-index: 400;
+  width: 270px; background: #fff;
+  border: 0.5px solid #E2E8ED; border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  overflow: hidden;
+  animation: tweakIn 0.15s ease;
+}
+@keyframes tweakIn {
+  from { opacity:0; transform: translateY(8px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.tweaks-header {
+  padding: 12px 16px; border-bottom: 0.5px solid #E2E8ED;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #F8FAFB;
+}
+.tweaks-title { font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.07em; }
+.tweaks-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+.tweak-row { display: flex; flex-direction: column; gap: 5px; }
+.tweak-label { font-size: 11px; color: #64748B; font-weight: 500; }
+.tweak-seg-group { display: flex; border: 0.5px solid #E2E8ED; border-radius: 6px; overflow: hidden; }
+.tweak-seg {
+  flex: 1; padding: 5px 0; text-align: center; font-size: 11px;
+  color: #475569; cursor: pointer; background: #fff; border: none;
+  font-family: 'Inter', sans-serif; transition: background 0.1s;
+}
+.tweak-seg.active { background: #1D9E75; color: #fff; font-weight: 500; }
+.tweak-seg:not(.active):hover { background: #F1F5F9; }
+.tweak-toggle-row { display: flex; align-items: center; justify-content: space-between; }
+.tweak-toggle-label { font-size: 12px; color: #334155; }
+.tweak-switch {
+  width: 34px; height: 18px; border-radius: 9px; background: #CBD5E1;
+  position: relative; cursor: pointer; transition: background 0.2s; border: none; padding: 0;
+}
+.tweak-switch.on { background: #1D9E75; }
+.tweak-switch-thumb {
+  position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; top: 2px; left: 2px;
+  transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.tweak-switch.on .tweak-switch-thumb { left: 18px; }
+
+/* ─── MOBILE / APP STYLES ─────────────────────────────────────────────── */
+.bottom-tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+  background: #fff; border-top: 0.5px solid #E5E5E5;
+  display: none; align-items: stretch;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -2px 12px rgba(15,23,42,0.04);
+}
+.bottom-tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; padding: 9px 4px 11px;
+  background: transparent; border: none; cursor: pointer;
+  font-family: 'Inter', sans-serif; font-size: 11px; color: #737373;
+  position: relative; min-height: 60px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-tab.active { color: #1E4A8C; font-weight: 600; }
+.bottom-tab .tab-dot {
+  position: absolute; top: 6px; right: 50%; margin-right: -18px;
+  background: #F23D6D; color: #fff; font-size: 10px; font-weight: 700;
+  min-width: 16px; height: 16px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 4px; border: 2px solid #fff;
+}
+
+.mobile-fab {
+  position: fixed; right: 14px; bottom: 80px; z-index: 140;
+  width: 46px; height: 46px; border-radius: 23px;
+  background: #fff; border: 0.5px solid #E5E5E5;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.10);
+  display: none; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+
+/* Pull-to-scroll smoothing */
+main { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+
+@media (max-width: 768px) {
+  body { overflow: auto; overflow-x: hidden; }
+  html, body, #root { height: 100%; min-height: 100dvh; }
+
+  .bottom-tabs { display: flex; }
+  .mobile-fab { display: flex; }
+
+  /* ── HEADER ────────────────────────────────────────────────────── */
+  header.t-header {
+    height: calc(56px + env(safe-area-inset-top)) !important;
+    padding: 0 14px !important;
+    padding-top: env(safe-area-inset-top) !important;
+    gap: 10px !important;
+  }
+  header.t-header .page-title {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    font-family: 'DM Sans', 'Inter', sans-serif !important;
+    letter-spacing: -0.2px;
+  }
+
+  /* ── MAIN CONTENT ──────────────────────────────────────────────── */
+  main.t-main {
+    padding: 14px !important;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* ── STAT GRIDS: full-width on mobile (1 column) ──────────────── */
+  div[style*="repeat(4,1fr)"],
+  div[style*="repeat(4, 1fr)"],
+  div[style*="repeat(3,1fr)"],
+  div[style*="repeat(3, 1fr)"],
+  .t-stat-grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  div[style*="repeat(4,1fr)"] > div,
+  div[style*="repeat(4, 1fr)"] > div,
+  div[style*="repeat(3,1fr)"] > div,
+  div[style*="repeat(3, 1fr)"] > div,
+  .t-stat-grid-3 > div {
+    padding: 16px 18px !important;
+    border-radius: 12px !important;
+  }
+
+  /* ── ATTENDANCE FLAGS toolbar header: stack ───────────────────── */
+  .t-toolbar-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  .t-toolbar-header > div:first-child {
+    font-size: 22px !important;
+    flex: none !important;
+  }
+  .t-period-group {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .t-period-group::-webkit-scrollbar { display: none; }
+  .t-period-group > button {
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+
+  /* ── 2-col layouts → 1 col ────────────────────────────────────── */
+  div[style*="grid-template-columns: 1fr 1fr"],
+  div[style*="55fr 45fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* ── CARDS: rounder, more breathing room ──────────────────────── */
+  .t-card {
+    border-radius: 12px !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .t-card table { min-width: max-content; }
+
+  /* ── TYPOGRAPHY: bump small sizes so nothing is tiny ──────────── */
+  [style*="font-size:10px"], [style*="font-size: 10px"]   { font-size: 11px !important; }
+  [style*="font-size:11px"], [style*="font-size: 11px"]   { font-size: 12px !important; }
+  [style*="font-size:12px"], [style*="font-size: 12px"]   { font-size: 13px !important; }
+  [style*="font-size:13px"], [style*="font-size: 13px"]   { font-size: 14px !important; }
+  [style*="font-size:14px"], [style*="font-size: 14px"]   { font-size: 15px !important; }
+  [style*="font-size:15px"], [style*="font-size: 15px"]   { font-size: 16px !important; }
+
+  /* ── BUTTONS: bigger tap targets ──────────────────────────────── */
+  button { -webkit-tap-highlight-color: transparent; }
+  button[style*="padding: 7px 14px"],
+  button[style*="padding:7px 14px"] {
+    padding: 10px 16px !important;
+  }
+  button[style*="padding: 6px 14px"],
+  button[style*="padding:6px 14px"] {
+    padding: 10px 16px !important;
+  }
+
+  /* ── STICKY BOTTOM ACTION BARS — horizontal scroll on mobile ──── */
+  div[style*="position: sticky"][style*="bottom: 0"],
+  div[style*="position:sticky"][style*="bottom:0"] {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    padding: 12px 14px !important;
+    margin: 16px -14px 0 !important;
+    bottom: calc(70px + env(safe-area-inset-bottom)) !important;
+    background: #fff !important;
+    border-top: 0.5px solid #E5E5E5 !important;
+    border-bottom: 0.5px solid #E5E5E5 !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    z-index: 50;
+  }
+  div[style*="position: sticky"][style*="bottom: 0"]::-webkit-scrollbar,
+  div[style*="position:sticky"][style*="bottom:0"]::-webkit-scrollbar { display: none; }
+  div[style*="position: sticky"][style*="bottom: 0"] > *,
+  div[style*="position:sticky"][style*="bottom:0"] > * {
+    flex-shrink: 0 !important;
+  }
+
+  /* ── Split-pane detail toolbars (Inbox / Documents) — h-scroll ─ */
+  .t-splitpane > div:nth-child(2) > div:last-child {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+  }
+  .t-splitpane > div:nth-child(2) > div:last-child::-webkit-scrollbar { display: none; }
+  .t-splitpane > div:nth-child(2) > div:last-child > * {
+    flex-shrink: 0 !important;
+  }
+
+  /* ── DOCUMENTS / INBOX split-pane → stacked ───────────────────── */
+  .t-splitpane {
+    flex-direction: column !important;
+    height: auto !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+  .t-splitpane > div:first-child {
+    width: 100% !important; min-width: 0 !important;
+    border-right: none !important;
+    border: 0.5px solid #E5E5E5 !important;
+    border-radius: 12px !important;
+    margin-bottom: 12px;
+    max-height: 50dvh;
+    overflow-y: auto;
+  }
+  .t-splitpane > div:nth-child(2) {
+    width: 100% !important;
+    border: 0.5px solid #E5E5E5 !important;
+    border-radius: 12px !important;
+    min-height: 50dvh;
+  }
+
+  /* ── TWEAKS PANEL → bottom sheet ──────────────────────────────── */
+  .tweaks-panel {
+    left: 0 !important; right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    border-radius: 16px 16px 0 0 !important;
+    box-shadow: 0 -8px 30px rgba(15,23,42,0.18) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    animation: sheetUp 0.25s cubic-bezier(0.32,0.72,0,1) !important;
+    z-index: 250;
+  }
+  .tweaks-body { padding: 18px 20px 24px !important; gap: 18px !important; }
+  .tweak-label { font-size: 13px !important; }
+  .tweak-seg { padding: 10px 0 !important; font-size: 13px !important; }
+  .tweak-toggle-label { font-size: 14px !important; }
+  .tweak-switch { width: 44px !important; height: 24px !important; border-radius: 12px !important; }
+  .tweak-switch-thumb { width: 20px !important; height: 20px !important; }
+  .tweak-switch.on .tweak-switch-thumb { left: 22px !important; }
+
+  /* Hide desktop sidebar wrapper */
+  nav.t-sidebar-desktop { display: none !important; }
+
+  .header-role-pill { display: none !important; }
+
+  /* ── MODAL → bottom sheet ─────────────────────────────────────── */
+  .t-modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    animation: overlayIn 0.2s ease;
+  }
+  .t-modal-overlay > .t-modal-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 18px 18px 0 0 !important;
+    max-height: calc(92dvh - env(safe-area-inset-bottom));
+    overflow-y: auto !important;
+    animation: sheetUp 0.28s cubic-bezier(0.32,0.72,0,1);
+    box-shadow: 0 -10px 40px rgba(15,23,42,0.20) !important;
+  }
+  .t-modal-overlay > .t-modal-panel .t-modal-grabber {
+    width: 38px; height: 4px; background: #D4D4D4; border-radius: 2px;
+    margin: 10px auto 6px; flex-shrink: 0;
+  }
+  /* Action row inside the transfer modal — sticky bottom inside sheet */
+  .t-modal-overlay > .t-modal-panel > div:last-child {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    padding-bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* ── PROFILE HEADER info row: stack 6 fields into 2-col grid ─── */
+  .t-card div[style*="display:flex"][style*="gap:16"][style*="flex-wrap:wrap"],
+  .t-card div[style*="display: flex"][style*="gap: 16"][style*="flex-wrap: wrap"] {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px 14px !important;
+  }
+
+  /* ── TABS row in profile: bigger, scroll smoother ─────────────── */
+  div[style*="overflow-x: auto"] > button[style*="padding: 10px 16px"],
+  div[style*="overflow-x:auto"] > button[style*="padding: 10px 16px"] {
+    padding: 13px 16px !important;
+    font-size: 14px !important;
+    flex-shrink: 0;
+  }
+  /* Hide scrollbar on tabs but keep scrollable */
+  div[style*="overflow-x: auto"] { scrollbar-width: none; }
+  div[style*="overflow-x: auto"]::-webkit-scrollbar { display: none; }
+
+  /* Make wrapping rows in toolbars look right */
+  div[style*="display:flex"][style*="gap:6"] > button,
+  div[style*="display: flex"][style*="gap: 6"] > button {
+    flex-shrink: 0;
+  }
+
+  /* "Add session +" / "View all" link buttons: larger */
+  button[style*="color:rgb(30, 74, 140)"][style*="background:none"],
+  button[style*="color: rgb(30, 74, 140)"][style*="background: none"] {
+    font-size: 13px !important;
+    padding: 4px 8px !important;
+  }
+
+  /* Tightened triage bar */
+  div[style*="background: rgb(254, 241, 241)"][style*="border-radius: 8px"] {
+    padding: 12px 14px !important;
+    align-items: flex-start !important;
+  }
+  div[style*="background: rgb(254, 241, 241)"][style*="border-radius: 8px"] > span {
+    line-height: 1.5;
+  }
+
+  /* Toolbar rows with primary action — let them wrap */
+  div[style*="justify-content: space-between"][style*="margin-bottom: 14px"],
+  div[style*="justify-content:space-between"][style*="margin-bottom:14px"] {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+  /* Filter-pill rows that share space with a primary CTA */
+  div[style*="justify-content: space-between"][style*="align-items: center"] {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* SectionLabel margin a touch larger */
+  div[style*="margin-bottom: 10px"][style*="letter-spacing: 0.08em"] {
+    margin-bottom: 12px !important;
+  }
+}
+
+/* iPhone-class screens: refine further */
+@media (max-width: 420px) {
+  header.t-header .header-role-pill { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="tammira/icons.jsx"></script>
+<script type="text/babel" src="tammira/data.jsx"></script>
+<script type="text/babel" src="tammira/sidebar.jsx"></script>
+<script type="text/babel" src="tammira/screen-dashboard-session.jsx"></script>
+<script type="text/babel" src="tammira/screen-profile-flags.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ─── TWEAKS PANEL ─────────────────────────────────────────────────────────
+const TweaksPanel = ({ tweaks, setTweak, onClose }) => {
+  const Switch = ({ val, onChange }) => (
+    <button className={`tweak-switch ${val ? "on" : ""}`} onClick={() => onChange(!val)}>
+      <div className="tweak-switch-thumb"></div>
+    </button>
+  );
+  return (
+    <div className="tweaks-panel">
+      <div className="tweaks-header">
+        <span className="tweaks-title">Tweaks</span>
+        <button onClick={onClose} style={{width:20,height:20,border:`0.5px solid #E2E8ED`,borderRadius:4,background:"#fff",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <Icon name="close" size={10} color="#94A3B8" />
+        </button>
+      </div>
+      <div className="tweaks-body">
+        <div className="tweak-row">
+          <div className="tweak-label">Role view</div>
+          <div className="tweak-seg-group">
+            {["nurse","clinician","billing","admin"].map(r => (
+              <button key={r} className={`tweak-seg ${tweaks.role===r?"active":""}`}
+                onClick={() => setTweak("role", r)}
+                style={{fontSize:10}}>
+                {r.charAt(0).toUpperCase()+r.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="tweak-row">
+          <div className="tweak-label">Density</div>
+          <div className="tweak-seg-group">
+            {["Compact","Default","Relaxed"].map(d => (
+              <button key={d} className={`tweak-seg ${tweaks.density===d?"active":""}`}
+                onClick={() => setTweak("density", d)}>{d}</button>
+            ))}
+          </div>
+        </div>
+        <div className="tweak-toggle-row">
+          <span className="tweak-toggle-label">Show HIPAA notices</span>
+          <Switch val={tweaks.hipaa} onChange={v => setTweak("hipaa", v)} />
+        </div>
+        <div className="tweak-toggle-row">
+          <span className="tweak-toggle-label">Compact sidebar</span>
+          <Switch val={tweaks.compactSidebar} onChange={v => setTweak("compactSidebar", v)} />
+        </div>
+        <div className="tweak-toggle-row">
+          <span className="tweak-toggle-label">Triage bar always visible</span>
+          <Switch val={tweaks.alwaysTriage} onChange={v => setTweak("alwaysTriage", v)} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "role": "clinician",
+  "density": "Relaxed",
+  "hipaa": true,
+  "compactSidebar": false,
+  "alwaysTriage": false
+}/*EDITMODE-END*/;
+
+// USER CONFIG (set by Tweaks)
+const NURSE_INFO = {
+  name: "Taylor Chesney",
+  initials: "TC",
+  school: "Lincoln High School",
+};
+
+const App = () => {
+  const [page, setPage] = useState("dashboard");
+  const [collapsed, setCollapsed] = useState(false);
+  const [studentCtx, setStudentCtx] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [showTweaks, setShowTweaks] = useState(false);
+  const [tweaks, setTweaksState] = useState(TWEAK_DEFAULTS);
+  const [activeSession, setActiveSession] = useState(null);
+  const [activeStudentId, setActiveStudentId] = useState(null);
+  const [profileTab, setProfileTab] = useState("overview");
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
+  );
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const handler = (e) => setIsMobile(e.matches);
+    if (mq.addEventListener) mq.addEventListener("change", handler);
+    else mq.addListener(handler);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener("change", handler);
+      else mq.removeListener(handler);
+    };
+  }, []);
+
+  const setTweak = (key, val) => {
+    setTweaksState(t => {
+      const next = { ...t, [key]: val };
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: next }, '*');
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode')   setShowTweaks(true);
+      if (e.data?.type === '__deactivate_edit_mode') setShowTweaks(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const effectiveCollapsed = collapsed || tweaks.compactSidebar;
+  const padContent = tweaks.density === "Compact" ? "18px" : tweaks.density === "Relaxed" ? "32px" : "24px";
+
+  const handleNav = (id) => {
+    setPage(id);
+    setActiveSession(null);
+    // Don't clear student context on nav, only on × button
+    if (id === "transfer-requests") setShowModal(true);
+  };
+
+  const handleViewSession = (session) => {
+    setActiveSession(session);
+    setPage("session-detail");
+  };
+
+  const handleViewStudent = (studentId, tab) => {
+    const student = STUDENTS_DATA.find(s => s.id === studentId) || STUDENTS_DATA[0];
+    setStudentCtx(student);
+    setActiveStudentId(studentId);
+    setPage("student-profile");
+    setProfileTab(tab || "overview");
+  };
+
+  const getActiveStudent = () => STUDENTS_DATA.find(s => s.id === activeStudentId) || STUDENTS_DATA[0];
+
+  const renderPageTitle = () => {
+    if (page === "session-detail") return activeSession?.student || "Session Detail";
+    if (page === "student-profile") return studentCtx?.name || "Student Profile";
+    return PAGE_TITLES[page] || page;
+  };
+
+  const SESSION_LOG_ROWS = [
+    {id:"sl1", date:"May 4",  student:"Group: Self-Identity", module:"1.1 Who Am I?",    type:"Group", duration:"22m", status:"complete",   missing:false},
+    {id:"sl2", date:"May 4",  student:"Marcus Thompson",      module:"1.3 Coping",       type:"1:1",   duration:"19m", status:"complete",   missing:false},
+    {id:"sl3", date:"May 2",  student:"Linh Nguyen",          module:"1.4 Relationships",type:"1:1",   duration:"4m",  status:"left-early", missing:false},
+    {id:"sl4", date:"Apr 30", student:"Group: Coping Skills", module:"1.3 Coping",       type:"Group", duration:"25m", status:"complete",   missing:true},
+    {id:"sl5", date:"Apr 28", student:"Marcus Thompson",      module:"1.2 Emotions",     type:"1:1",   duration:"22m", status:"complete",   missing:false},
+    {id:"sl6", date:"Apr 28", student:"Jordan Kim",           module:"1.1 Who Am I?",    type:"1:1",   duration:"0m",  status:"no-show",    missing:false},
+  ];
+
+  const TRANSFER_ROWS = [
+    {student:"Marcus T., Gr 9", id:"#4421", doc:"Annual Physical Exam 2025", from:"Lincoln High · Nurse S. Nguyen", to:"CareHub Clinic · Dr. Rivera", date:"Apr 30, 2026", status:"pending", hasPsych:true},
+    {student:"Jordan K., Gr 11",id:"#5502", doc:"Asthma Action Plan 2026",   from:"Lincoln High · Nurse S. Nguyen", to:"City Respiratory Clinic",      date:"Apr 28, 2026", status:"pending", hasPsych:false},
+    {student:"Aaliyah M., Gr 7",id:"#2984", doc:"Vision Screening Report",   from:"Westview Middle",                to:"Tammira Clinic",               date:"Apr 22, 2026", status:"active",  hasPsych:false},
+  ];
+
+  const renderContent = () => {
+    switch (page) {
+      case "dashboard":
+        return <ScreenDashboard onNav={handleNav} onViewSession={handleViewSession} onViewStudent={handleViewStudent} />;
+
+      case "session-detail":
+        return <ScreenSessionDetail session={activeSession} onBack={() => setPage("session-log")} role={tweaks.role} onViewStudent={handleViewStudent} />;
+
+      case "student-profile":
+        return <ScreenStudentProfile student={getActiveStudent()} onBack={() => setPage("student-records")} role={tweaks.role} initialTab={profileTab} onNav={handleNav} onViewSession={handleViewSession} />;
+
+      case "attendance-flags":
+        return <ScreenAttendanceFlags onViewStudent={handleViewStudent} />;
+
+      case "student-records":
+        return <ScreenStudentRecords onViewStudent={handleViewStudent} />;
+
+      case "consent-forms":
+        return <ScreenConsentForms onNav={handleNav} />;
+
+      case "inbox":
+        return <ScreenInbox onNav={handleNav} />;
+
+      case "medications-due":
+        return <ScreenStudentRecords onViewStudent={(id) => handleViewStudent(id, "medications")} />;
+
+      case "session-log":
+        return (
+          <div style={{display:"flex", flexDirection:"column", gap:12}}>
+            <Card>
+              <SectionLabel>Recent Sessions</SectionLabel>
+              <table style={{width:"100%", borderCollapse:"collapse"}}>
+                <thead>
+                  <tr>{["Date","Student","Module","Type","Duration","Status",""].map(h=>(
+                    <th key={h} style={{fontSize:10,fontWeight:600,color:T.textMuted,textAlign:"left",padding:"6px 0 6px",textTransform:"uppercase",letterSpacing:"0.05em",borderBottom:`0.5px solid ${T.border}`}}>{h}</th>
+                  ))}</tr>
+                </thead>
+                <tbody>
+                  {SESSION_LOG_ROWS.map((r,i) => (
+                    <tr key={i}
+                      style={{background:r.missing?T.redLight:r.status==="no-show"?T.redLight:r.status==="left-early"?T.amberLight+"80":"transparent",borderBottom:`0.5px solid ${T.border}`,cursor:"pointer"}}
+                      onClick={() => handleViewSession(r)}
+                      onMouseEnter={e=>e.currentTarget.style.filter="brightness(0.97)"}
+                      onMouseLeave={e=>e.currentTarget.style.filter="none"}>
+                      <td style={{padding:"10px 0",fontSize:12,color:T.textMuted}}>{r.date}</td>
+                      <td style={{padding:"10px 0",fontSize:13,color:T.textPrimary,fontWeight:500}}>{r.student}</td>
+                      <td style={{padding:"10px 0",fontSize:12,color:T.textSecondary}}>{r.module}</td>
+                      <td style={{padding:"10px 0"}}><TypePill label={r.type} color={r.type==="Group"?T.blue:T.slate}/></td>
+                      <td style={{padding:"10px 0",fontSize:12,color:T.textSecondary}}>{r.duration}</td>
+                      <td style={{padding:"10px 0"}}><StatusPill status={r.status}/></td>
+                      <td style={{padding:"10px 0"}}>{r.missing&&<span style={{fontSize:11,color:"#991B1B",fontWeight:600,display:"flex",alignItems:"center",gap:4}}><Icon name="alert" size={11} color={T.red}/>No documentation</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </div>
+        );
+
+      case "transfer-requests":
+        return (
+          <div style={{display:"flex", flexDirection:"column", gap:12}}>
+            <Card noPad>
+              {TRANSFER_ROWS.map((t,i,arr) => (
+                <div key={i} style={{display:"flex",alignItems:"center",gap:14,padding:"14px 20px",borderBottom:i<arr.length-1?`0.5px solid ${T.border}`:"none"}}>
+                  <div style={{flex:1}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:3}}>
+                      <span style={{fontSize:13,fontWeight:600,color:T.textPrimary}}>{t.student}</span>
+                      <span style={{fontSize:11,color:T.textMuted}}>{t.id}</span>
+                      {t.hasPsych&&<PsychBadge/>}
+                    </div>
+                    <div style={{fontSize:12,color:T.textSecondary}}>{t.doc}</div>
+                  </div>
+                  <div style={{fontSize:12,color:T.textSecondary,flex:1}}>
+                    <div>{t.from}</div>
+                    <div style={{display:"flex",alignItems:"center",gap:4,marginTop:2,color:T.textMuted}}><Icon name="chevronRight" size={10} color={T.textMuted}/>{t.to}</div>
+                  </div>
+                  <div style={{fontSize:11,color:T.textMuted,width:90,flexShrink:0}}>{t.date}</div>
+                  <StatusPill status={t.status}/>
+                  {t.status==="pending"&&<button onClick={()=>setShowModal(true)} style={{fontSize:12,fontWeight:500,padding:"6px 14px",borderRadius:6,background:T.teal,color:"#fff",border:"none",cursor:"pointer",fontFamily:"Inter,sans-serif",whiteSpace:"nowrap"}}>Review</button>}
+                </div>
+              ))}
+            </Card>
+            <div style={{background:"#F8FAFC",border:`0.5px solid ${T.border}`,borderRadius:6,padding:"8px 14px",display:"flex",alignItems:"center",gap:8,fontSize:11,color:T.textMuted}}>
+              <Icon name="shield" size={12} color={T.textMuted}/>
+              Transfer requests are logged per HIPAA §164.512. Psychiatric records require 42 CFR Part 2 consent.
+            </div>
+          </div>
+        );
+
+      case "schedule":
+      case "upcoming-sessions":
+        return (
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{display:"flex",justifyContent:"flex-end"}}>
+              <Btn variant="primary" style={{fontSize:12}}><Icon name="plus" size={12} color="#fff"/>Add session</Btn>
+            </div>
+            <Card>
+              <SectionLabel>Today — May 4, 2026</SectionLabel>
+              {TODAY_SESSIONS.map((s,i)=>(
+                <div key={i} onClick={()=>handleViewSession(s)} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 8px",borderBottom:i<TODAY_SESSIONS.length-1?`0.5px solid ${T.border}`:"none",cursor:"pointer",borderRadius:5}}
+                  onMouseEnter={e=>e.currentTarget.style.background="#F8FAFB"}
+                  onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                  <div style={{width:60,fontSize:11,color:T.textMuted,flexShrink:0}}>{s.time}</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:13,color:T.textPrimary,fontWeight:500}}>{s.student}</div>
+                    <div style={{fontSize:11,color:T.textMuted,marginTop:1}}>{s.module}</div>
+                  </div>
+                  <TypePill label={s.type} color={s.type==="Group"?T.blue:T.slate}/>
+                  <StatusPill status={s.status}/>
+                </div>
+              ))}
+            </Card>
+          </div>
+        );
+
+      case "active-referrals":
+      case "referral-history":
+        return (
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{display:"flex",justifyContent:"flex-end"}}>
+              <Btn variant="primary" style={{fontSize:12}}><Icon name="plus" size={12} color="#fff"/>Submit referral</Btn>
+            </div>
+            {[
+              {student:"Marcus Thompson",to:"Dr. Patel, Psychiatry",reason:"Anxiety evaluation",date:"Mar 15, 2026",status:"active",update:"Apr 10 — Appointment scheduled May 12"},
+              {student:"Akansha Thomas",to:"CareHub Clinic",reason:"CBT therapy intake",date:"Apr 20, 2026",status:"pending",update:"Awaiting provider confirmation"},
+              {student:"Devon Carter",to:"City Mental Health Center",reason:"Crisis assessment follow-up",date:"Apr 2, 2026",status:"active",update:"Apr 28 — First session completed"},
+            ].map((r,i)=>(
+              <Card key={i}>
+                <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:8}}>
+                  <div>
+                    <div style={{fontSize:14,fontWeight:600,color:T.textPrimary}}>{r.student}</div>
+                    <div style={{fontSize:12,color:T.textSecondary,marginTop:2}}>Referred to: {r.to}</div>
+                    <div style={{fontSize:12,color:T.textSecondary}}>Reason: {r.reason}</div>
+                  </div>
+                  <StatusPill status={r.status}/>
+                </div>
+                <div style={{display:"flex",gap:20,marginTop:8,paddingTop:8,borderTop:`0.5px solid ${T.border}`}}>
+                  <div><div style={{fontSize:10,color:T.textMuted}}>Date submitted</div><div style={{fontSize:12,color:T.textPrimary}}>{r.date}</div></div>
+                  <div><div style={{fontSize:10,color:T.textMuted}}>Last update</div><div style={{fontSize:12,color:T.textPrimary}}>{r.update}</div></div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        );
+
+      case "audit-log":
+        return (
+          <Card noPad>
+            <table style={{width:"100%",borderCollapse:"collapse"}}>
+              <thead>
+                <tr style={{background:"#F8FAFB"}}>{["Timestamp","User","Role","Action","Record","Institution"].map(h=>(
+                  <th key={h} style={{fontSize:10,fontWeight:600,color:T.textMuted,textAlign:"left",padding:"10px 16px",textTransform:"uppercase",letterSpacing:"0.05em",borderBottom:`0.5px solid ${T.border}`}}>{h}</th>
+                ))}</tr>
+              </thead>
+              <tbody>
+                {[
+                  {ts:"May 4, 2026 · 10:22 AM",user:"Taylor Chesney",role:"RN",action:"VIEW",record:"Marcus T. #4421",inst:"Lincoln High"},
+                  {ts:"May 4, 2026 · 9:58 AM",user:"Taylor Chesney",role:"RN",action:"VIEW",record:"Linh N. #3887",inst:"Lincoln High"},
+                  {ts:"May 3, 2026 · 4:55 PM",user:"Dr. Kapoor",role:"MD",action:"EDIT",record:"Marcus T. #4421",inst:"Tammira Clinic"},
+                  {ts:"May 3, 2026 · 2:11 PM",user:"Taylor Chesney",role:"RN",action:"SHARE",record:"Marcus T. #4421",inst:"Lincoln High"},
+                  {ts:"May 2, 2026 · 9:41 AM",user:"J. Carter",role:"RN",action:"DOWNLOAD",record:"Devon C. #4512",inst:"Lincoln High"},
+                  {ts:"May 1, 2026 · 3:07 PM",user:"Dr. Rivera",role:"MD",action:"VIEW",record:"Linh N. #3887",inst:"Tammira Clinic"},
+                ].map((r,i)=>{
+                  const actionColors = {VIEW:T.blue,EDIT:T.purple,SHARE:T.teal,DOWNLOAD:T.amber,DELETE:T.red};
+                  const ac = actionColors[r.action]||T.blue;
+                  return (
+                    <tr key={i} style={{borderBottom:`0.5px solid ${T.border}`}}>
+                      <td style={{padding:"10px 16px",fontSize:11,color:T.textMuted,whiteSpace:"nowrap"}}>{r.ts}</td>
+                      <td style={{padding:"10px 16px",fontSize:12,fontWeight:500,color:T.textPrimary}}>{r.user}</td>
+                      <td style={{padding:"10px 16px",fontSize:11,color:T.textMuted}}>{r.role}</td>
+                      <td style={{padding:"10px 16px"}}><span style={{fontSize:11,fontWeight:600,padding:"2px 8px",borderRadius:4,background:ac+"20",color:ac}}>{r.action}</span></td>
+                      <td style={{padding:"10px 16px",fontSize:12,color:T.textSecondary}}>{r.record}</td>
+                      <td style={{padding:"10px 16px",fontSize:12,color:T.textMuted}}>{r.inst}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div style={{fontSize:11,color:T.textMuted,textAlign:"center",padding:"12px",borderTop:`0.5px solid ${T.border}`,display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
+              <Icon name="shield" size={11} color={T.textMuted}/>Audit records cannot be modified or deleted. Retained per HIPAA §164.312(b).
+            </div>
+          </Card>
+        );
+
+      case "missing-records":
+        return (
+          <Card noPad>
+            <table style={{width:"100%",borderCollapse:"collapse"}}>
+              <thead>
+                <tr style={{background:"#F8FAFB"}}>{["Student","School","Missing document","Due date","Action"].map(h=>(
+                  <th key={h} style={{fontSize:10,fontWeight:600,color:T.textMuted,textAlign:"left",padding:"10px 16px",textTransform:"uppercase",letterSpacing:"0.05em",borderBottom:`0.5px solid ${T.border}`}}>{h}</th>
+                ))}</tr>
+              </thead>
+              <tbody>
+                {[
+                  {student:"Devon Carter",school:"Lincoln High",doc:"Annual Physical Exam",due:"Sep 1, 2026",urgent:false},
+                  {student:"Yemi Adebayo",school:"Eastwood Elementary",doc:"Immunization update — Tdap",due:"May 15, 2026",urgent:true},
+                  {student:"Priya Singh",school:"Ridgeline Middle",doc:"Emergency contact form",due:"May 10, 2026",urgent:true},
+                  {student:"Theo Vasquez",school:"Westview Middle",doc:"Vision screening 2025–26",due:"Jun 1, 2026",urgent:false},
+                ].map((r,i)=>(
+                  <tr key={i} style={{background:r.urgent?T.redLight:"transparent",borderBottom:`0.5px solid ${T.border}`}}>
+                    <td style={{padding:"11px 16px",fontSize:13,fontWeight:500,color:T.textPrimary}}>{r.student}</td>
+                    <td style={{padding:"11px 16px",fontSize:12,color:T.textSecondary}}>{r.school}</td>
+                    <td style={{padding:"11px 16px",fontSize:12,color:T.textPrimary}}>{r.doc}</td>
+                    <td style={{padding:"11px 16px",fontSize:12,color:r.urgent?"#991B1B":T.textSecondary,fontWeight:r.urgent?600:400}}>{r.due}{r.urgent?" ⚠":""}</td>
+                    <td style={{padding:"11px 16px"}}><button style={{fontSize:11,padding:"3px 10px",borderRadius:4,border:`0.5px solid ${T.border}`,background:"#fff",cursor:"pointer",color:T.teal,fontFamily:"Inter,sans-serif",fontWeight:500}}>Request</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        );
+
+      default:
+        return <PlaceholderScreen title={PAGE_TITLES[page] || page} />;
+    }
+  };
+
+  return (
+    <div style={{display:"flex", height:"100dvh", overflow:"hidden", background:"#F1F4F6"}}>
+
+      <Sidebar
+        active={page}
+        onNav={handleNav}
+        collapsed={effectiveCollapsed}
+        onToggle={() => setCollapsed(c => !c)}
+        role={tweaks.role}
+        studentCtx={studentCtx}
+        onClearCtx={() => setStudentCtx(null)}
+        isMobile={isMobile}
+        mobileOpen={drawerOpen}
+        onMobileClose={() => setDrawerOpen(false)}
+      />
+      {!isMobile && <div className="t-sidebar-desktop" style={{display:"none"}}></div>}
+
+      <div style={{flex:1, display:"flex", flexDirection:"column", overflow:"hidden", minWidth:0}}>
+
+        {/* TOP HEADER */}
+        <header className="t-header" style={{
+          height:52, background:"#fff",
+          borderBottom:`0.5px solid #E2E8ED`,
+          display:"flex", alignItems:"center",
+          padding: isMobile ? "0 14px" : "0 24px", gap:12, flexShrink:0,
+        }}>
+          {isMobile && (
+            <button onClick={() => setDrawerOpen(true)} aria-label="Open menu" style={{
+              width:36, height:36, borderRadius:8,
+              border:"none", background:"transparent", cursor:"pointer",
+              display:"flex", alignItems:"center", justifyContent:"center",
+              marginLeft:-6, color:"#0F172A",
+              WebkitTapHighlightColor:"transparent",
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <line x1="4" y1="7" x2="20" y2="7"/>
+                <line x1="4" y1="12" x2="20" y2="12"/>
+                <line x1="4" y1="17" x2="20" y2="17"/>
+              </svg>
+            </button>
+          )}
+          <span className="page-title" style={{flex:1, fontSize:15, fontWeight:500, color:"#0F172A", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", minWidth:0}}>
+            {renderPageTitle()}
+          </span>
+
+          {studentCtx && !isMobile && (
+            <div style={{
+              display:"flex", alignItems:"center", gap:8,
+              background:"#EAF1FA", border:`0.5px solid #BDD3EF`,
+              borderRadius:6, padding:"4px 10px",
+              fontSize:12, color:"#1E4A8C", fontWeight:500, cursor:"pointer",
+            }} onClick={() => handleViewStudent(studentCtx.id)}>
+              <div style={{
+                width:18, height:18, borderRadius:"50%",
+                background:T.teal, color:"#fff", fontSize:9, fontWeight:700,
+                display:"flex", alignItems:"center", justifyContent:"center",
+              }}>{studentCtx.initials}</div>
+              {studentCtx.name}
+              <span style={{fontSize:11, color:T.textMuted, fontWeight:400}}>{studentCtx.id_num}</span>
+            </div>
+          )}
+
+          <div style={{display:"flex", alignItems:"center", gap:isMobile ? 6 : 10}}>
+            {/* Notification bell */}
+            <button className="header-bell" style={{
+              width:32, height:32, borderRadius:7,
+              border:`0.5px solid #E2E8ED`, background:"#F9FAFB",
+              cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center",
+              position:"relative", color:"#64748B",
+            }}>
+              <Icon name="bell" size={15} color="#64748B" />
+              <span style={{
+                position:"absolute", top:-3, right:-3,
+                width:14, height:14, borderRadius:"50%",
+                background:T.red, color:"#fff", fontSize:9, fontWeight:700,
+                display:"flex", alignItems:"center", justifyContent:"center",
+                border:"1.5px solid #fff",
+              }}>3</span>
+            </button>
+
+            {/* Role indicator */}
+            <div className="header-role-pill" style={{
+              fontSize:11, fontWeight:500, padding:"3px 8px", borderRadius:4,
+              background: tweaks.role==="nurse" ? T.tealLight :
+                          tweaks.role==="clinician" ? T.blueLight :
+                          tweaks.role==="billing" ? T.amberLight : T.purpleLight,
+              color: tweaks.role==="nurse" ? "#1E4A8C" :
+                     tweaks.role==="clinician" ? "#1E4A8C" :
+                     tweaks.role==="billing" ? "#92400E" : "#5B21B6",
+              textTransform:"capitalize",
+            }}>{tweaks.role}</div>
+
+            {/* User avatar */}
+            <div style={{
+              width:30, height:30, borderRadius:"50%",
+              background:T.teal, color:"#fff", fontSize:11, fontWeight:700,
+              display:"flex", alignItems:"center", justifyContent:"center",
+              cursor:"pointer",
+            }}>TC</div>
+          </div>
+        </header>
+
+        {/* Mobile student context strip (when active) */}
+        {studentCtx && isMobile && (
+          <div onClick={() => handleViewStudent(studentCtx.id)} style={{
+            display:"flex", alignItems:"center", gap:10,
+            background:"#EAF1FA", borderBottom:`0.5px solid #BDD3EF`,
+            padding:"8px 14px", cursor:"pointer", flexShrink:0,
+          }}>
+            <div style={{
+              width:22, height:22, borderRadius:"50%",
+              background:T.teal, color:"#fff", fontSize:10, fontWeight:700,
+              display:"flex", alignItems:"center", justifyContent:"center",
+            }}>{studentCtx.initials}</div>
+            <div style={{flex:1, minWidth:0}}>
+              <div style={{fontSize:12, fontWeight:600, color:"#1E4A8C", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis"}}>{studentCtx.name}</div>
+              <div style={{fontSize:10, color:"#1E4A8C"}}>{studentCtx.grade} · {studentCtx.id_num}</div>
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); setStudentCtx(null); }} style={{
+              width:26, height:26, border:"none", background:"transparent",
+              cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center",
+              color:"#1E4A8C",
+            }}>
+              <Icon name="close" size={12} color="#1E4A8C" />
+            </button>
+          </div>
+        )}
+
+        {/* MAIN CONTENT */}
+        <main className="t-main" style={{
+          flex:1, overflowY:"auto", overflowX:"hidden",
+          padding: isMobile ? 14 : padContent,
+        }}>
+          {renderContent()}
+        </main>
+      </div>
+
+      {/* MOBILE BOTTOM TAB BAR */}
+      {isMobile && (
+        <nav className="bottom-tabs" aria-label="Primary">
+          {[
+            { id:"dashboard",        label:"Home",     icon:"dashboard" },
+            { id:"student-records",  label:"Students", icon:"users" },
+            { id:"schedule",         label:"Schedule", icon:"calendar" },
+            { id:"inbox",            label:"Inbox",    icon:"inbox", badge:1 },
+            { id:"__more",           label:"More",     icon:"menu" },
+          ].map(tab => {
+            const isActive = tab.id === page || (tab.id === "__more" && drawerOpen);
+            return (
+              <button key={tab.id} className={`bottom-tab ${isActive ? "active" : ""}`}
+                onClick={() => {
+                  if (tab.id === "__more") { setDrawerOpen(true); return; }
+                  handleNav(tab.id);
+                }}>
+                <span style={{display:"flex", color: isActive ? T.teal : "#94A3B8"}}>
+                  {tab.id === "__more" ? (
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <line x1="4" y1="7" x2="20" y2="7"/>
+                      <line x1="4" y1="12" x2="20" y2="12"/>
+                      <line x1="4" y1="17" x2="20" y2="17"/>
+                    </svg>
+                  ) : (
+                    <Icon name={tab.icon} size={20} color={isActive ? T.teal : "#94A3B8"} />
+                  )}
+                </span>
+                <span>{tab.label}</span>
+                {tab.badge && <span className="tab-dot">{tab.badge}</span>}
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* MOBILE TWEAKS FAB */}
+      {isMobile && !showTweaks && (
+        <button className="mobile-fab" onClick={() => setShowTweaks(true)} aria-label="Tweaks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+          </svg>
+        </button>
+      )}
+
+      {/* TRANSFER MODAL */}
+      {showModal && <TransferModal onClose={() => setShowModal(false)} />}
+
+      {/* TWEAKS PANEL */}
+      {showTweaks && (
+        <TweaksPanel
+          tweaks={tweaks}
+          setTweak={setTweak}
+          onClose={() => {
+            setShowTweaks(false);
+            window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+    <rect width="120" height="80" fill="#F1F4F6"/>
+    <rect x="0" y="0" width="28" height="80" fill="#F8FAFB" stroke="#E2E8ED" stroke-width="0.5"/>
+    <rect x="2" y="8" width="6" height="6" rx="1" fill="#1D9E75" transform="rotate(45 5 11)"/>
+    <rect x="0" y="22" width="28" height="18" fill="#EAF1FA" opacity="0.8"/>
+    <rect x="30" y="0" width="90" height="14" fill="white" stroke="#E2E8ED" stroke-width="0.5"/>
+    <rect x="32" y="18" width="88" height="8" rx="2" fill="#FEF2F2" stroke="#FECACA" stroke-width="0.5"/>
+    <rect x="32" y="30" width="20" height="12" rx="2" fill="white" stroke="#E2E8ED" stroke-width="0.5"/>
+    <rect x="54" y="30" width="20" height="12" rx="2" fill="#FFFBEB" stroke="#FDE68A" stroke-width="0.5"/>
+    <rect x="76" y="30" width="20" height="12" rx="2" fill="white" stroke="#E2E8ED" stroke-width="0.5"/>
+    <rect x="98" y="30" width="20" height="12" rx="2" fill="#FFFBEB" stroke="#FDE68A" stroke-width="0.5"/>
+    <rect x="32" y="46" width="53" height="28" rx="2" fill="white" stroke="#E2E8ED" stroke-width="0.5"/>
+    <rect x="87" y="46" width="33" height="28" rx="2" fill="white" stroke="#E2E8ED" stroke-width="0.5"/>
+    <rect x="32" y="50" width="30" height="2" rx="1" fill="#1D9E75" opacity="0.4"/>
+    <rect x="32" y="55" width="45" height="1" fill="#E2E8ED"/>
+    <rect x="32" y="59" width="45" height="1" fill="#E2E8ED"/>
+    <rect x="32" y="63" width="45" height="1" fill="#E2E8ED"/>
+    <text x="60" y="8" font-size="5" fill="#0F172A" font-family="sans-serif" font-weight="600" text-anchor="middle">TAMMIRA</text>
+  </svg>
+</template>
+</head>
+</html>

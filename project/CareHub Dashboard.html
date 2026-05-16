@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CareHub Clinical — Nurse Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; font-family: 'Inter', sans-serif; background: #F4F6F8; }
+  body { overflow: hidden; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 3px; }
+
+  .layout { display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: #FFFFFF;
+    border-right: 0.5px solid #E2E5E9;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    transition: width 0.2s ease, min-width 0.2s ease;
+    position: relative;
+    z-index: 10;
+  }
+  .sidebar.collapsed { width: 56px; min-width: 56px; }
+
+  .sidebar-header {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-bottom: 0.5px solid #E2E5E9;
+    gap: 10px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .org-logo-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: #1D9E75;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff; font-size: 12px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .org-name {
+    font-size: 13px; font-weight: 600; color: #111827;
+    white-space: nowrap; overflow: hidden; flex: 1;
+  }
+  .collapse-btn {
+    width: 22px; height: 22px; border-radius: 5px;
+    border: 0.5px solid #E2E5E9; background: #F9FAFB;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: #6B7280;
+    transition: background 0.15s;
+  }
+  .collapse-btn:hover { background: #F3F4F6; }
+
+  /* Student context strip */
+  .student-strip {
+    padding: 10px 14px;
+    border-bottom: 0.5px solid #E2E5E9;
+    background: #FAFBFC;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .student-strip-label {
+    font-size: 9px; font-weight: 500; color: #9CA3AF;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; white-space: nowrap;
+  }
+  .student-strip-info {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .student-avatar-sm {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #D1FAE5; color: #065F46;
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; position: relative;
+  }
+  .active-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #10B981; border: 1.5px solid #fff;
+    position: absolute; bottom: 0; right: 0;
+  }
+  .student-meta { overflow: hidden; }
+  .student-name-sm {
+    font-size: 12px; font-weight: 500; color: #111827;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .student-sub-sm {
+    font-size: 10px; color: #6B7280;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .student-id-sm {
+    font-size: 9px; color: #9CA3AF; margin-top: 1px;
+    white-space: nowrap;
+  }
+
+  /* Nav */
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 0;
+  }
+  .nav-section { margin-bottom: 4px; }
+  .nav-section-label {
+    font-size: 10px; font-weight: 500; color: #9CA3AF;
+    text-transform: uppercase; letter-spacing: 0.07em;
+    padding: 10px 14px 4px;
+    white-space: nowrap; overflow: hidden;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 14px;
+    cursor: pointer;
+    border-left: 2.5px solid transparent;
+    transition: background 0.12s;
+    position: relative; overflow: hidden;
+  }
+  .nav-item:hover { background: #F9FAFB; }
+  .nav-item.active {
+    background: #F0FDF6;
+    border-left-color: #1D9E75;
+  }
+  .nav-icon {
+    width: 16px; height: 16px;
+    color: #6B7280; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-item.active .nav-icon { color: #1D9E75; }
+  .nav-label {
+    font-size: 13px; color: #374151; flex: 1;
+    white-space: nowrap; overflow: hidden;
+  }
+  .nav-item.active .nav-label { font-weight: 500; color: #111827; }
+  .nav-badge {
+    background: #E24B4A; color: #fff;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 6px; border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .nav-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #10B981; flex-shrink: 0;
+  }
+
+  /* User identity */
+  .sidebar-user {
+    border-top: 0.5px solid #E2E5E9;
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 9px;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .user-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #1D9E75; color: #fff;
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .user-info { flex: 1; overflow: hidden; }
+  .user-name {
+    font-size: 12px; font-weight: 500; color: #111827;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .user-role-pill {
+    display: inline-flex; align-items: center;
+    background: #D1FAE5; color: #065F46;
+    font-size: 10px; font-weight: 500;
+    padding: 1px 6px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .session-indicator {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10px; color: #6B7280; margin-top: 3px;
+  }
+  .session-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #10B981;
+  }
+
+  /* HEADER */
+  .header {
+    height: 56px; background: #FFFFFF;
+    border-bottom: 0.5px solid #E2E5E9;
+    display: flex; align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .header-title {
+    flex: 1; font-size: 15px; font-weight: 500; color: #111827;
+  }
+  .header-actions { display: flex; align-items: center; gap: 12px; }
+  .notif-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    border: 0.5px solid #E2E5E9; background: #F9FAFB;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    position: relative; color: #6B7280;
+    transition: background 0.12s;
+  }
+  .notif-btn:hover { background: #F3F4F6; }
+  .notif-badge {
+    position: absolute; top: -3px; right: -3px;
+    background: #E24B4A; color: #fff;
+    font-size: 9px; font-weight: 700;
+    width: 15px; height: 15px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #fff;
+  }
+  .header-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #1D9E75; color: #fff;
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+
+  /* MAIN */
+  .main-wrapper {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .main-content {
+    flex: 1; overflow-y: auto; padding: 24px;
+  }
+
+  /* HIPAA bars */
+  .hipaa-bar {
+    background: #F0FDF6; border: 0.5px solid #A7F3D0;
+    border-radius: 6px; padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: #065F46;
+    margin-top: 20px;
+  }
+  .hipaa-bar-amber {
+    background: #FFFBEB; border: 0.5px solid #FCD34D;
+    border-radius: 6px; padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: #92400E;
+  }
+
+  /* CARDS */
+  .card {
+    background: #FFFFFF;
+    border: 0.5px solid #E2E5E9;
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .card-title {
+    font-size: 12px; font-weight: 600; color: #374151;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 14px;
+  }
+
+  /* STAT CARDS */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: #FFFFFF;
+    border: 0.5px solid #E2E5E9;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .stat-label {
+    font-size: 11px; color: #6B7280; font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 18px; font-weight: 600; color: #111827;
+    line-height: 1;
+  }
+  .stat-sub { font-size: 11px; color: #9CA3AF; margin-top: 4px; }
+
+  /* TWO-COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* PILLS */
+  .pill {
+    display: inline-flex; align-items: center;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .pill-resolved { background: #D1FAE5; color: #065F46; }
+  .pill-followup { background: #FEF3C7; color: #92400E; }
+  .pill-pending { background: #FEF3C7; color: #92400E; }
+  .pill-reviewed { background: #D1FAE5; color: #065F46; }
+  .pill-archived { background: #F3F4F6; color: #6B7280; }
+  .pill-blue { background: #DBEAFE; color: #1E40AF; }
+  .pill-amber { background: #FEF3C7; color: #B45309; }
+  .pill-purple { background: #EDE9FE; color: #5B21B6; }
+  .pill-teal { background: #CCFBF1; color: #134E4A; }
+  .pill-red { background: #FEE2E2; color: #991B1B; }
+
+  /* VISIT LIST */
+  .visit-row {
+    display: flex; align-items: center;
+    padding: 9px 0;
+    border-bottom: 0.5px solid #F3F4F6;
+    gap: 12px;
+  }
+  .visit-row:last-child { border-bottom: none; }
+  .visit-date { font-size: 11.5px; color: #6B7280; width: 80px; flex-shrink: 0; }
+  .visit-reason { flex: 1; font-size: 13px; color: #111827; }
+  .visit-nurse { font-size: 11px; color: #9CA3AF; }
+
+  /* PENDING ACTIONS */
+  .action-row {
+    display: flex; align-items: flex-start;
+    padding: 10px 0; border-bottom: 0.5px solid #F3F4F6;
+    gap: 10px;
+  }
+  .action-row:last-child { border-bottom: none; }
+  .action-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 13px;
+  }
+  .action-icon-amber { background: #FEF3C7; color: #D97706; }
+  .action-icon-blue { background: #DBEAFE; color: #2563EB; }
+  .action-icon-green { background: #D1FAE5; color: #059669; }
+  .action-text { flex: 1; }
+  .action-title { font-size: 13px; color: #111827; }
+  .action-sub { font-size: 11px; color: #6B7280; margin-top: 2px; }
+  .action-cta {
+    font-size: 11.5px; color: #1D9E75; font-weight: 500;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    padding: 4px 8px; border-radius: 4px;
+    border: 0.5px solid #A7F3D0;
+    background: #F0FDF6;
+    transition: background 0.12s;
+  }
+  .action-cta:hover { background: #D1FAE5; }
+
+  /* DOCUMENT SPLIT */
+  .doc-split { display: flex; gap: 0; height: calc(100vh - 56px - 48px); }
+  .doc-left {
+    width: 340px; min-width: 340px;
+    border-right: 0.5px solid #E2E5E9;
+    display: flex; flex-direction: column;
+    background: #FFFFFF;
+    border-radius: 8px 0 0 8px;
+    border: 0.5px solid #E2E5E9;
+  }
+  .doc-right {
+    flex: 1; background: #FFFFFF;
+    border-radius: 0 8px 8px 0;
+    border: 0.5px solid #E2E5E9;
+    border-left: none;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .doc-search {
+    padding: 12px;
+    border-bottom: 0.5px solid #E2E5E9;
+  }
+  .search-input {
+    width: 100%; padding: 7px 10px 7px 32px;
+    border: 0.5px solid #D1D5DB; border-radius: 6px;
+    font-size: 13px; color: #111827; background: #F9FAFB;
+    outline: none; font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s;
+    position: relative;
+  }
+  .search-input:focus { border-color: #1D9E75; background: #fff; }
+  .search-wrap { position: relative; }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: #9CA3AF; pointer-events: none;
+  }
+  .filter-chips {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    padding: 8px 12px;
+    border-bottom: 0.5px solid #E2E5E9;
+  }
+  .chip {
+    font-size: 11px; padding: 3px 9px; border-radius: 12px;
+    border: 0.5px solid #D1D5DB; background: #F9FAFB;
+    color: #374151; cursor: pointer; white-space: nowrap;
+    transition: all 0.12s;
+  }
+  .chip.active {
+    background: #1D9E75; color: #fff; border-color: #1D9E75;
+  }
+  .chip:hover:not(.active) { background: #F3F4F6; }
+  .doc-list { flex: 1; overflow-y: auto; }
+  .doc-row {
+    display: flex; align-items: flex-start;
+    padding: 11px 14px; gap: 10px;
+    border-bottom: 0.5px solid #F3F4F6;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .doc-row:hover:not(.selected) { background: #F9FAFB; }
+  .doc-row.selected { background: #F0FDF6; border-left: 2.5px solid #1D9E75; }
+  .pdf-icon {
+    width: 30px; height: 36px; border-radius: 4px;
+    background: #FEE2E2; border: 0.5px solid #FECACA;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #B91C1C;
+    flex-shrink: 0; letter-spacing: 0.03em;
+  }
+  .doc-meta { flex: 1; min-width: 0; }
+  .doc-name { font-size: 12.5px; font-weight: 500; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doc-student { font-size: 11px; color: #6B7280; margin-top: 2px; }
+  .doc-inst { font-size: 11px; color: #9CA3AF; }
+  .doc-ts { font-size: 10px; color: #9CA3AF; margin-top: 4px; }
+
+  /* RIGHT PANEL */
+  .doc-panel-inner {
+    flex: 1; overflow-y: auto; padding: 20px;
+  }
+  .doc-panel-header {
+    margin-bottom: 18px;
+  }
+  .doc-panel-title { font-size: 16px; font-weight: 600; color: #111827; }
+  .doc-panel-sub { font-size: 12px; color: #6B7280; margin-top: 4px; display: flex; gap: 10px; }
+  .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; margin-bottom: 20px;
+    border: 0.5px solid #E2E5E9; border-radius: 6px;
+    overflow: hidden;
+  }
+  .meta-cell {
+    padding: 10px 14px;
+    border-bottom: 0.5px solid #E2E5E9;
+    border-right: 0.5px solid #E2E5E9;
+  }
+  .meta-cell:nth-child(even) { border-right: none; }
+  .meta-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .meta-label { font-size: 10.5px; color: #9CA3AF; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .meta-value { font-size: 13px; color: #111827; font-weight: 400; }
+
+  /* CUSTODY */
+  .custody-title {
+    font-size: 11px; font-weight: 600; color: #374151;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  .custody-timeline { position: relative; padding-left: 20px; }
+  .custody-line {
+    position: absolute; left: 6px; top: 14px;
+    bottom: 14px; width: 1px;
+    background: #E2E5E9;
+  }
+  .custody-step { position: relative; margin-bottom: 16px; }
+  .custody-dot {
+    position: absolute; left: -20px; top: 4px;
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid #E2E5E9; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .custody-dot.done { border-color: #1D9E75; background: #1D9E75; }
+  .custody-dot.pending-dot { border-color: #EF9F27; background: #FEF3C7; }
+  .custody-step-title { font-size: 13px; font-weight: 500; color: #111827; }
+  .custody-step-sub { font-size: 11px; color: #6B7280; margin-top: 2px; }
+
+  /* ACTION BAR */
+  .doc-action-bar {
+    border-top: 0.5px solid #E2E5E9;
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 8px;
+    background: #FAFBFC;
+    border-radius: 0 0 8px 0;
+    flex-shrink: 0;
+  }
+  .btn-primary {
+    padding: 8px 16px; border-radius: 6px;
+    background: #1D9E75; color: #fff;
+    font-size: 13px; font-weight: 500;
+    border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: #17856A; }
+  .btn-outline {
+    padding: 8px 14px; border-radius: 6px;
+    background: #fff; color: #374151;
+    font-size: 13px; font-weight: 400;
+    border: 0.5px solid #D1D5DB; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-outline:hover { background: #F9FAFB; }
+  .btn-text {
+    padding: 8px 10px; border-radius: 6px;
+    background: transparent; color: #6B7280;
+    font-size: 13px; font-weight: 400;
+    border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-text:hover { background: #F3F4F6; color: #374151; }
+  .btn-primary:disabled { background: #D1D5DB; cursor: not-allowed; }
+
+  /* AUDIT LOG */
+  .audit-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .filter-row {
+    display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .filter-select {
+    padding: 6px 10px; border: 0.5px solid #D1D5DB;
+    border-radius: 6px; font-size: 12px; color: #374151;
+    background: #fff; cursor: pointer; outline: none;
+    font-family: 'Inter', sans-serif;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 26px;
+  }
+  .filter-select:focus { border-color: #1D9E75; }
+  .filter-date {
+    padding: 6px 10px; border: 0.5px solid #D1D5DB;
+    border-radius: 6px; font-size: 12px; color: #374151;
+    background: #fff; outline: none;
+    font-family: 'Inter', sans-serif;
+  }
+  .filter-date:focus { border-color: #1D9E75; }
+  .audit-table { width: 100%; border-collapse: collapse; }
+  .audit-table th {
+    font-size: 10.5px; font-weight: 600; color: #6B7280;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 8px 12px; text-align: left;
+    border-bottom: 0.5px solid #E2E5E9;
+    background: #F9FAFB;
+  }
+  .audit-table td {
+    padding: 10px 12px; font-size: 12.5px; color: #374151;
+    border-bottom: 0.5px solid #F3F4F6;
+    vertical-align: middle;
+  }
+  .audit-table tr:last-child td { border-bottom: none; }
+  .audit-table tr:hover td { background: #FAFBFC; }
+  .ts-cell { font-size: 11.5px; color: #6B7280; white-space: nowrap; }
+  .audit-footer {
+    font-size: 11px; color: #9CA3AF;
+    text-align: center; padding: 12px;
+    border-top: 0.5px solid #F3F4F6;
+  }
+
+  /* TRANSFER PAGE */
+  .transfer-table-row {
+    display: flex; align-items: center;
+    padding: 11px 0;
+    border-bottom: 0.5px solid #F3F4F6;
+    gap: 14px;
+  }
+  .transfer-table-row:last-child { border-bottom: none; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(17, 24, 39, 0.45);
+    backdrop-filter: blur(1px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal {
+    background: #FFFFFF;
+    border-radius: 10px;
+    width: 480px;
+    border: 0.5px solid #E2E5E9;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 18px 22px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; color: #111827; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 0.5px solid #E2E5E9; background: #F9FAFB;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: #6B7280; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .modal-close:hover { background: #F3F4F6; }
+  .modal-body { padding: 18px 22px; }
+  .modal-row {
+    display: flex; align-items: baseline;
+    padding: 7px 0; border-bottom: 0.5px solid #F3F4F6;
+    gap: 10px;
+  }
+  .modal-row:last-child { border-bottom: none; }
+  .modal-label { font-size: 11.5px; color: #6B7280; width: 90px; flex-shrink: 0; }
+  .modal-value { font-size: 13px; color: #111827; font-weight: 500; }
+  .hipaa-check-box {
+    background: #FFFBEB; border: 0.5px solid #FCD34D;
+    border-radius: 6px; padding: 13px 15px;
+    display: flex; align-items: flex-start; gap: 10px;
+    margin: 16px 0;
+  }
+  .hipaa-check-box input[type="checkbox"] {
+    width: 15px; height: 15px; margin-top: 2px;
+    accent-color: #1D9E75; cursor: pointer; flex-shrink: 0;
+  }
+  .hipaa-check-text {
+    font-size: 12.5px; color: #78350F; line-height: 1.5;
+  }
+  .modal-footer {
+    padding: 14px 22px 18px;
+    display: flex; gap: 8px; justify-content: flex-end;
+    border-top: 0.5px solid #E2E5E9;
+  }
+
+  /* SVG ICONS (inline) */
+  svg { display: block; }
+
+  /* PAGE TITLE */
+  .page-title { font-size: 15px; font-weight: 600; color: #111827; margin-bottom: 18px; }
+
+  /* SCREEN CONTAINERS */
+  .screen { display: none; width: 100%; }
+  .screen.active { display: block; }
+
+  /* Dimmed overlay for modal screen */
+  .screen-dimmed { filter: brightness(0.97) blur(0.3px); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useCallback } = React;
+
+// ─── ICONS ────────────────────────────────────────────────
+const Icon = ({ name, size = 14, color = "currentColor" }) => {
+  const icons = {
+    dashboard: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" stroke={color} strokeWidth="1.2"/><rect x="9" y="1" width="6" height="6" rx="1" stroke={color} strokeWidth="1.2"/><rect x="1" y="9" width="6" height="6" rx="1" stroke={color} strokeWidth="1.2"/><rect x="9" y="9" width="6" height="6" rx="1" stroke={color} strokeWidth="1.2"/></svg>,
+    records: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9H3V2z" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/><path d="M10 2v3h3" stroke={color} strokeWidth="1.2"/><path d="M5.5 7.5h5M5.5 10h3.5" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    visits: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke={color} strokeWidth="1.2"/><path d="M5 2v2M11 2v2M2 7h12" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    immunizations: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M9 3l4 4-7.5 7.5-2 .5.5-2L9 3z" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/><path d="M7 5l4 4" stroke={color} strokeWidth="1.2"/><path d="M11 1l1.5 1.5" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    documents: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M3 1.5h6.5l3.5 3.5v9.5H3V1.5z" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/><path d="M9.5 1.5v3.5H13" stroke={color} strokeWidth="1.2"/><path d="M5 8h6M5 10.5h4" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    transfer: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M2 5h10M9 2l3 3-3 3" stroke={color} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M14 11H4M7 8l-3 3 3 3" stroke={color} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+    archive: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2" width="13" height="3" rx="1" stroke={color} strokeWidth="1.2"/><path d="M2.5 5v8.5h11V5" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/><path d="M6 8.5h4" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    alerts: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M8 1.5L1.5 13h13L8 1.5z" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/><path d="M8 6v3.5M8 11v.5" stroke={color} strokeWidth="1.4" strokeLinecap="round"/></svg>,
+    audit: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M2 3h12v10H2z" rx="1" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/><path d="M5 6.5h6M5 9h4" stroke={color} strokeWidth="1.2" strokeLinecap="round"/><path d="M2 6h12" stroke={color} strokeWidth="1.2"/></svg>,
+    settings: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke={color} strokeWidth="1.2"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M2.9 2.9l1.1 1.1M12 12l1.1 1.1M2.9 13.1L4 12M12 4l1.1-1.1" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    bell: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M8 2a4 4 0 00-4 4v3l-1.5 2.5h11L12 9V6a4 4 0 00-4-4z" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/><path d="M6.5 13.5a1.5 1.5 0 003 0" stroke={color} strokeWidth="1.2"/></svg>,
+    shield: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M8 1.5L2 4v4c0 3.5 2.5 5.5 6 6.5 3.5-1 6-3 6-6.5V4L8 1.5z" stroke={color} strokeWidth="1.2" strokeLinejoin="round"/></svg>,
+    chevronLeft: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+    chevronRight: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+    download: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke={color} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M2 12h12" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    search: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke={color} strokeWidth="1.2"/><path d="M10.5 10.5l3 3" stroke={color} strokeWidth="1.2" strokeLinecap="round"/></svg>,
+    check: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+    export: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M10 2h4v4M14 2l-5.5 5.5" stroke={color} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 3H3a1 1 0 00-1 1v9a1 1 0 001 1h10a1 1 0 001-1V9" stroke={color} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+    close: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></svg>,
+    dot: <svg width={size} height={size} viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" fill={color}/></svg>,
+    forward: <svg width={size} height={size} viewBox="0 0 16 16" fill="none"><path d="M2 8h10M9 5l3 3-3 3" stroke={color} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  };
+  return icons[name] || <svg width={size} height={size} viewBox="0 0 16 16"/>;
+};
+
+// ─── DATA ──────────────────────────────────────────────────
+const VISITS = [
+  { date: "Mar 14, 2026", reason: "Headache / mild fever", status: "Resolved", nurse: "K. Reyes, RN" },
+  { date: "Feb 28, 2026", reason: "Asthma check-in", status: "Follow-up", nurse: "K. Reyes, RN" },
+  { date: "Jan 15, 2026", reason: "Sprained ankle (PE)", status: "Resolved", nurse: "M. Torres, RN" },
+  { date: "Dec 9, 2025", reason: "Annual vision screening", status: "Resolved", nurse: "K. Reyes, RN" },
+  { date: "Oct 22, 2025", reason: "Stomach ache", status: "Resolved", nurse: "M. Torres, RN" },
+];
+
+const DOCUMENTS = [
+  { id: 1, name: "Annual Physical Exam — 2025", student: "Marcus T.", institution: "Lincoln High School Nurse", ts: "Apr 28, 2026 · 9:41 AM", status: "Pending", size: "1.2 MB", category: "Physical Exam", dob: "Jan 14, 2010", uploadedBy: "J. Carter, RN" },
+  { id: 2, name: "Asthma Action Plan 2026", student: "Marcus T.", institution: "Lincoln High School Nurse", ts: "Apr 24, 2026 · 2:15 PM", status: "Reviewed", size: "840 KB", category: "Medical Plan", dob: "Jan 14, 2010", uploadedBy: "K. Reyes, RN" },
+  { id: 3, name: "Vision Screening Report", student: "Aaliyah M.", institution: "Westview Middle School", ts: "Apr 20, 2026 · 11:02 AM", status: "Reviewed", size: "580 KB", category: "Screening", dob: "Mar 3, 2011", uploadedBy: "P. Singh, RN" },
+  { id: 4, name: "Immunization Update — Tdap", student: "Jordan K.", institution: "Lincoln High School Nurse", ts: "Apr 19, 2026 · 8:55 AM", status: "Pending", size: "410 KB", category: "Immunization", dob: "Jun 22, 2009", uploadedBy: "J. Carter, RN" },
+  { id: 5, name: "504 Accommodation Plan", student: "Sofia R.", institution: "Eastwood Elementary", ts: "Apr 15, 2026 · 3:30 PM", status: "Archived", size: "1.5 MB", category: "Accommodation", dob: "Sep 8, 2014", uploadedBy: "T. Webb, RN" },
+];
+
+const AUDIT_ROWS = [
+  { ts: "May 1, 2026 · 10:22 AM", user: "K. Reyes", role: "RN", action: "VIEW", student: "Marcus T. (ID #4821)", inst: "Lincoln High" },
+  { ts: "May 1, 2026 · 10:18 AM", user: "K. Reyes", role: "RN", action: "DOWNLOAD", student: "Marcus T. (ID #4821)", inst: "Lincoln High" },
+  { ts: "Apr 30, 2026 · 4:55 PM", user: "Dr. Rivera", role: "MD", action: "VIEW", student: "Sofia R. (ID #3107)", inst: "CareHub Clinic" },
+  { ts: "Apr 30, 2026 · 4:40 PM", user: "J. Carter", role: "RN", action: "SHARE", student: "Marcus T. (ID #4821)", inst: "Lincoln High" },
+  { ts: "Apr 29, 2026 · 2:11 PM", user: "Admin System", role: "SYS", action: "EDIT", student: "Jordan K. (ID #5502)", inst: "Lincoln High" },
+  { ts: "Apr 28, 2026 · 9:41 AM", user: "J. Carter", role: "RN", action: "DOWNLOAD", student: "Aaliyah M. (ID #2984)", inst: "Westview Middle" },
+  { ts: "Apr 27, 2026 · 3:07 PM", user: "K. Reyes", role: "RN", action: "VIEW", student: "Marcus T. (ID #4821)", inst: "Lincoln High" },
+  { ts: "Apr 25, 2026 · 11:33 AM", user: "T. Webb", role: "RN", action: "SHARE", student: "Sofia R. (ID #3107)", inst: "Eastwood Elem" },
+  { ts: "Apr 24, 2026 · 8:49 AM", user: "Dr. Okafor", role: "MD", action: "VIEW", student: "Jordan K. (ID #5502)", inst: "CareHub Clinic" },
+  { ts: "Apr 22, 2026 · 12:05 PM", user: "Admin System", role: "SYS", action: "DELETE", student: "Temp Record (expired)", inst: "System" },
+];
+
+const TRANSFERS = [
+  { id: 1, student: "Marcus T., Gr 9", doc: "Annual Physical Exam — 2025", from: "Lincoln High School Nurse", to: "CareHub Clinic (Dr. Rivera)", requested: "Apr 30, 2026", status: "Pending" },
+  { id: 2, student: "Jordan K., Gr 11", doc: "Asthma Action Plan", from: "Lincoln High School Nurse", to: "City Respiratory Clinic", requested: "Apr 28, 2026", status: "Pending" },
+  { id: 3, student: "Aaliyah M., Gr 7", doc: "Vision Screening Report", from: "Westview Middle School", to: "CareHub Clinic", requested: "Apr 22, 2026", status: "Approved" },
+];
+
+// ─── NAV CONFIG ─────────────────────────────────────────────
+const NAV = [
+  { section: "Clinical", items: [
+    { id: "dashboard", label: "Dashboard", icon: "dashboard" },
+    { id: "records", label: "Student Records", icon: "records", badge: 3 },
+    { id: "visits", label: "Visit History", icon: "visits" },
+    { id: "immunizations", label: "Immunizations", icon: "immunizations" },
+  ]},
+  { section: "Documents", items: [
+    { id: "documents", label: "Shared Documents", icon: "documents", dot: true },
+    { id: "transfers", label: "Transfer Requests", icon: "transfer", badge: 1 },
+    { id: "archive", label: "Archive", icon: "archive" },
+  ]},
+  { section: "Admin", items: [
+    { id: "alerts", label: "Alerts", icon: "alerts", badge: 2 },
+    { id: "audit", label: "Audit Log", icon: "audit" },
+    { id: "settings", label: "Settings", icon: "settings" },
+  ]},
+];
+
+// ─── ACTION PILL ────────────────────────────────────────────
+const ActionPill = ({ action }) => {
+  const map = {
+    VIEW: "pill-blue", DOWNLOAD: "pill-amber", EDIT: "pill-purple",
+    SHARE: "pill-teal", DELETE: "pill-red"
+  };
+  return <span className={`pill ${map[action] || "pill-blue"}`}>{action}</span>;
+};
+
+const StatusPill = ({ status }) => {
+  const map = { Resolved: "pill-resolved", "Follow-up": "pill-followup", Pending: "pill-pending", Reviewed: "pill-reviewed", Archived: "pill-archived", Approved: "pill-reviewed" };
+  return <span className={`pill ${map[status] || "pill-pending"}`}>{status}</span>;
+};
+
+// ─── SCREEN 1: DASHBOARD ─────────────────────────────────────
+const ScreenDashboard = () => (
+  <div>
+    <div className="stat-grid">
+      <div className="stat-card">
+        <div className="stat-label">Last Visit</div>
+        <div className="stat-value" style={{fontSize: 15, marginTop: 2}}>Mar 14, 2026</div>
+        <div className="stat-sub">Headache / mild fever</div>
+      </div>
+      <div className="stat-card">
+        <div className="stat-label">Open Alerts</div>
+        <div className="stat-value" style={{color: "#E24B4A"}}>2</div>
+        <div className="stat-sub">Requires attention</div>
+      </div>
+      <div className="stat-card">
+        <div className="stat-label">Documents on File</div>
+        <div className="stat-value">7</div>
+        <div className="stat-sub">2 pending review</div>
+      </div>
+      <div className="stat-card">
+        <div className="stat-label">Immunizations</div>
+        <div className="stat-value" style={{fontSize: 13, color: "#059669", marginTop: 4}}>
+          <span style={{display:"flex", alignItems:"center", gap:6}}>
+            <Icon name="check" size={14} color="#059669" /> Up to date
+          </span>
+        </div>
+        <div className="stat-sub">Next: Tdap — 2027</div>
+      </div>
+    </div>
+
+    <div className="two-col">
+      <div className="card">
+        <div className="card-title">Recent Visit History</div>
+        {VISITS.map((v, i) => (
+          <div key={i} className="visit-row">
+            <span className="visit-date">{v.date}</span>
+            <span className="visit-reason">{v.reason}</span>
+            <span className="visit-nurse" style={{marginRight:10}}>{v.nurse}</span>
+            <StatusPill status={v.status} />
+          </div>
+        ))}
+      </div>
+
+      <div className="card">
+        <div className="card-title">Pending Actions</div>
+        <div className="action-row">
+          <div className="action-icon action-icon-amber"><Icon name="transfer" size={13} color="#D97706" /></div>
+          <div className="action-text">
+            <div className="action-title">Transfer request awaiting approval</div>
+            <div className="action-sub">Annual Physical Exam → Dr. Rivera</div>
+          </div>
+          <div className="action-cta">Review</div>
+        </div>
+        <div className="action-row">
+          <div className="action-icon action-icon-blue"><Icon name="documents" size={13} color="#2563EB" /></div>
+          <div className="action-text">
+            <div className="action-title">2 unreviewed shared documents</div>
+            <div className="action-sub">Uploaded by Lincoln High Nurse</div>
+          </div>
+          <div className="action-cta">View</div>
+        </div>
+        <div className="action-row">
+          <div className="action-icon action-icon-amber"><Icon name="immunizations" size={13} color="#D97706" /></div>
+          <div className="action-text">
+            <div className="action-title">Immunization record expiring soon</div>
+            <div className="action-sub">Hepatitis B booster — 30 days</div>
+          </div>
+          <div className="action-cta">View</div>
+        </div>
+        <div className="action-row">
+          <div className="action-icon action-icon-blue"><Icon name="alerts" size={13} color="#2563EB" /></div>
+          <div className="action-text">
+            <div className="action-title">2 unacknowledged system alerts</div>
+            <div className="action-sub">Review in Alerts section</div>
+          </div>
+          <div className="action-cta">View</div>
+        </div>
+      </div>
+    </div>
+
+    <div className="hipaa-bar" style={{marginTop: 18}}>
+      <Icon name="shield" size={13} color="#059669" />
+      <span><strong>PHI Notice:</strong> This dashboard displays protected health information (PHI). Access is logged per HIPAA §164.312.</span>
+    </div>
+  </div>
+);
+
+// ─── SCREEN 2: SHARED DOCUMENTS ──────────────────────────────
+const ScreenDocuments = () => {
+  const [selected, setSelected] = useState(1);
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [search, setSearch] = useState("");
+  const filters = ["All", "Pending Review", "Shared With Me", "Uploaded by Me"];
+  const doc = DOCUMENTS.find(d => d.id === selected);
+
+  return (
+    <div style={{display:"flex", gap:0, height:"calc(100vh - 56px - 92px)", minHeight:0}}>
+      {/* LEFT */}
+      <div className="doc-left">
+        <div className="doc-search">
+          <div className="search-wrap">
+            <span className="search-icon"><Icon name="search" size={13} color="#9CA3AF" /></span>
+            <input
+              className="search-input"
+              placeholder="Search documents..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+        <div className="filter-chips">
+          {filters.map(f => (
+            <span key={f} className={`chip ${activeFilter === f ? "active" : ""}`}
+              onClick={() => setActiveFilter(f)}>{f}</span>
+          ))}
+        </div>
+        <div className="doc-list">
+          {DOCUMENTS.map(d => (
+            <div key={d.id} className={`doc-row ${selected === d.id ? "selected" : ""}`}
+              onClick={() => setSelected(d.id)}>
+              <div className="pdf-icon">PDF</div>
+              <div className="doc-meta">
+                <div className="doc-name">{d.name}</div>
+                <div className="doc-student">{d.student}</div>
+                <div className="doc-inst">{d.institution}</div>
+                <div style={{display:"flex", alignItems:"center", gap:8, marginTop:4}}>
+                  <span className="doc-ts">{d.ts}</span>
+                  <StatusPill status={d.status} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* RIGHT */}
+      <div className="doc-right">
+        {doc && <>
+          <div style={{padding: "10px 20px 0", borderBottom: "0.5px solid #E2E5E9", flexShrink: 0}}>
+            <div className="hipaa-bar-amber" style={{borderRadius: "6px", marginBottom: 10}}>
+              <Icon name="shield" size={13} color="#B45309" />
+              <span><strong>PHI Notice:</strong> This document contains protected health information (PHI). Access is logged.</span>
+            </div>
+          </div>
+          <div className="doc-panel-inner">
+            <div className="doc-panel-header">
+              <div className="doc-panel-title">{doc.name}</div>
+              <div className="doc-panel-sub">
+                <span>PDF</span>
+                <span>·</span>
+                <span>{doc.size}</span>
+                <span>·</span>
+                <StatusPill status={doc.status} />
+              </div>
+            </div>
+
+            <div className="card-title" style={{marginBottom:10}}>Document Details</div>
+            <div className="meta-grid" style={{marginBottom:20}}>
+              <div className="meta-cell"><div className="meta-label">Student Name</div><div className="meta-value">{doc.student}</div></div>
+              <div className="meta-cell"><div className="meta-label">Date of Birth</div><div className="meta-value">{doc.dob}</div></div>
+              <div className="meta-cell"><div className="meta-label">School</div><div className="meta-value">{doc.institution}</div></div>
+              <div className="meta-cell"><div className="meta-label">Uploaded By</div><div className="meta-value">{doc.uploadedBy}</div></div>
+              <div className="meta-cell"><div className="meta-label">Upload Date</div><div className="meta-value">{doc.ts.split(" · ")[0]}</div></div>
+              <div className="meta-cell"><div className="meta-label">Document Category</div><div className="meta-value">{doc.category}</div></div>
+            </div>
+
+            <div className="card-title" style={{marginBottom:12}}>Chain of Custody</div>
+            <div className="custody-timeline">
+              <div className="custody-line"></div>
+              <div className="custody-step">
+                <div className="custody-dot done"></div>
+                <div className="custody-step-title">Uploaded</div>
+                <div className="custody-step-sub">{doc.institution} — {doc.uploadedBy}, Apr 28</div>
+              </div>
+              <div className="custody-step">
+                <div className="custody-dot done"></div>
+                <div className="custody-step-title">Forwarded</div>
+                <div className="custody-step-sub">Lincoln High → CareHub Clinic, Apr 29</div>
+              </div>
+              <div className="custody-step">
+                <div className={`custody-dot ${doc.status === "Pending" ? "pending-dot" : "done"}`}></div>
+                <div className="custody-step-title">{doc.status === "Pending" ? "Pending Review" : "Reviewed"}</div>
+                <div className="custody-step-sub">CareHub Clinic, {doc.status === "Pending" ? "Apr 30" : "May 1"}</div>
+              </div>
+            </div>
+          </div>
+          <div className="doc-action-bar">
+            <button className="btn-primary">Mark as Reviewed</button>
+            <button className="btn-outline" style={{display:"flex",alignItems:"center",gap:6}}>
+              <Icon name="forward" size={13} color="#374151" /> Forward to Clinic
+            </button>
+            <button className="btn-outline" style={{display:"flex",alignItems:"center",gap:6}}>
+              <Icon name="download" size={13} color="#374151" /> Download
+            </button>
+            <div style={{flex:1}}></div>
+            <button className="btn-text">Archive</button>
+          </div>
+        </>}
+      </div>
+    </div>
+  );
+};
+
+// ─── SCREEN 3: AUDIT LOG ─────────────────────────────────────
+const ScreenAudit = () => {
+  const [action, setAction] = useState("All Actions");
+  const [user, setUser] = useState("All Users");
+  return (
+    <div>
+      <div className="audit-header">
+        <div></div>
+        <button className="btn-outline" style={{opacity:0.5, cursor:"not-allowed", display:"flex", alignItems:"center", gap:6, fontSize:12}}>
+          <Icon name="export" size={13} color="#9CA3AF" />
+          Export CSV — Admin Only
+        </button>
+      </div>
+      <div className="filter-row">
+        <input type="date" className="filter-date" defaultValue="2026-04-01" style={{fontSize:12}} />
+        <span style={{display:"flex",alignItems:"center",color:"#9CA3AF",fontSize:12}}>to</span>
+        <input type="date" className="filter-date" defaultValue="2026-05-01" style={{fontSize:12}} />
+        <select className="filter-select" value={action} onChange={e => setAction(e.target.value)}>
+          {["All Actions","VIEW","DOWNLOAD","EDIT","SHARE","DELETE"].map(a => <option key={a}>{a}</option>)}
+        </select>
+        <select className="filter-select" value={user} onChange={e => setUser(e.target.value)}>
+          {["All Users","K. Reyes","J. Carter","Dr. Rivera","T. Webb","Admin System"].map(u => <option key={u}>{u}</option>)}
+        </select>
+        <select className="filter-select">
+          <option>All Institutions</option>
+          <option>Lincoln High</option>
+          <option>CareHub Clinic</option>
+          <option>Westview Middle</option>
+        </select>
+      </div>
+      <div className="card" style={{padding:0, overflow:"hidden"}}>
+        <table className="audit-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Action</th>
+              <th>Student Record</th>
+              <th>Institution</th>
+            </tr>
+          </thead>
+          <tbody>
+            {AUDIT_ROWS.map((r, i) => (
+              <tr key={i}>
+                <td className="ts-cell">{r.ts}</td>
+                <td style={{fontWeight:500}}>{r.user}</td>
+                <td><span style={{fontSize:11,color:"#6B7280"}}>{r.role}</span></td>
+                <td><ActionPill action={r.action} /></td>
+                <td style={{fontSize:12}}>{r.student}</td>
+                <td style={{fontSize:12,color:"#6B7280"}}>{r.inst}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="audit-footer">
+          <Icon name="shield" size={11} color="#9CA3AF" />
+          {" "}Audit records cannot be modified or deleted. Retained per HIPAA §164.312(b).
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── SCREEN 4: TRANSFER REQUESTS (with modal) ─────────────────
+const ScreenTransfers = ({ onOpenModal }) => (
+  <div>
+    <div className="card">
+      <div className="card-title" style={{marginBottom:0}}></div>
+      {TRANSFERS.map((t, i) => (
+        <div key={t.id} className="transfer-table-row">
+          <div style={{flex:1, minWidth:0}}>
+            <div style={{fontSize:13,fontWeight:500,color:"#111827"}}>{t.student}</div>
+            <div style={{fontSize:12,color:"#6B7280",marginTop:2}}>{t.doc}</div>
+          </div>
+          <div style={{flex:1, fontSize:12, color:"#6B7280"}}>
+            <div>{t.from}</div>
+            <div style={{display:"flex",alignItems:"center",gap:4,marginTop:2}}>
+              <Icon name="chevronRight" size={10} color="#9CA3AF" />
+              <span>{t.to}</span>
+            </div>
+          </div>
+          <div style={{fontSize:11,color:"#9CA3AF",width:100,flexShrink:0}}>{t.requested}</div>
+          <StatusPill status={t.status} />
+          {t.status === "Pending" && (
+            <button className="btn-primary" style={{fontSize:12,padding:"6px 12px",marginLeft:8}}
+              onClick={onOpenModal}>
+              Review
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+    <div className="hipaa-bar" style={{marginTop:16}}>
+      <Icon name="shield" size={13} color="#059669" />
+      <span>Transfer requests are logged and subject to HIPAA §164.512 authorization requirements.</span>
+    </div>
+  </div>
+);
+
+// ─── MODAL ────────────────────────────────────────────────────
+const TransferModal = ({ onClose }) => {
+  const [checked, setChecked] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+
+  if (confirmed) return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div style={{padding:"36px 32px", textAlign:"center"}}>
+          <div style={{width:48,height:48,borderRadius:"50%",background:"#D1FAE5",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 14px"}}>
+            <Icon name="check" size={22} color="#059669" />
+          </div>
+          <div style={{fontSize:16,fontWeight:600,color:"#111827",marginBottom:6}}>Transfer Approved</div>
+          <div style={{fontSize:13,color:"#6B7280",marginBottom:20}}>Annual Physical Exam — 2025 has been authorized for transfer to Dr. Rivera at CareHub Clinic.</div>
+          <button className="btn-primary" onClick={onClose}>Done</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <div className="modal-title">Approve Transfer Request</div>
+          <button className="modal-close" onClick={onClose}><Icon name="close" size={12} color="#6B7280" /></button>
+        </div>
+        <div className="modal-body">
+          <div style={{background:"#F9FAFB",border:"0.5px solid #E2E5E9",borderRadius:6,padding:"12px 14px",marginBottom:14}}>
+            <div className="modal-row" style={{borderBottom:"0.5px solid #F3F4F6"}}>
+              <span className="modal-label">Student</span>
+              <span className="modal-value">Marcus T., Grade 9</span>
+            </div>
+            <div className="modal-row" style={{borderBottom:"0.5px solid #F3F4F6"}}>
+              <span className="modal-label">Document</span>
+              <span className="modal-value">Annual Physical Exam — 2025</span>
+            </div>
+            <div className="modal-row" style={{borderBottom:"0.5px solid #F3F4F6"}}>
+              <span className="modal-label">From</span>
+              <span className="modal-value">Lincoln High School Nurse</span>
+            </div>
+            <div className="modal-row" style={{borderBottom:"0.5px solid #F3F4F6"}}>
+              <span className="modal-label">To</span>
+              <span className="modal-value">CareHub Clinic (Dr. Rivera)</span>
+            </div>
+            <div className="modal-row" style={{borderBottom:"none"}}>
+              <span className="modal-label">Requested</span>
+              <span className="modal-value">April 30, 2026</span>
+            </div>
+          </div>
+
+          <div className="hipaa-check-box">
+            <input type="checkbox" id="hipaa-confirm" checked={checked} onChange={e => setChecked(e.target.checked)} />
+            <label htmlFor="hipaa-confirm" className="hipaa-check-text">
+              I confirm this transfer is authorized under FERPA/HIPAA guidelines and the receiving party is an approved care provider.
+            </label>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn-outline" onClick={onClose}>Cancel</button>
+          <button
+            className="btn-primary"
+            disabled={!checked}
+            onClick={() => setConfirmed(true)}
+          >
+            Confirm Transfer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── PLACEHOLDER SCREENS ──────────────────────────────────────
+const PlaceholderScreen = ({ title }) => (
+  <div className="card" style={{padding:"40px 24px",textAlign:"center",color:"#9CA3AF"}}>
+    <div style={{fontSize:13}}>{title} — select from the sidebar to view</div>
+  </div>
+);
+
+// ─── PAGE TITLE MAP ───────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard: "Dashboard",
+  records: "Student Records",
+  visits: "Visit History",
+  immunizations: "Immunizations",
+  documents: "Shared Documents",
+  transfers: "Transfer Requests",
+  archive: "Archive",
+  alerts: "Alerts",
+  audit: "Audit Log",
+  settings: "Settings",
+};
+
+// ─── SIDEBAR ─────────────────────────────────────────────────
+const Sidebar = ({ active, onNav, collapsed, onToggle }) => (
+  <nav className={`sidebar ${collapsed ? "collapsed" : ""}`}>
+    <div className="sidebar-header">
+      <div className="org-logo-mark">CH</div>
+      {!collapsed && <span className="org-name">CareHub Clinical</span>}
+      <button className="collapse-btn" onClick={onToggle} title={collapsed ? "Expand" : "Collapse"}>
+        <Icon name={collapsed ? "chevronRight" : "chevronLeft"} size={12} color="#6B7280" />
+      </button>
+    </div>
+
+    {!collapsed && (
+      <div className="student-strip">
+        <div className="student-strip-label">Currently Viewing</div>
+        <div className="student-strip-info">
+          <div className="student-avatar-sm">
+            MT
+            <div className="active-dot"></div>
+          </div>
+          <div className="student-meta">
+            <div className="student-name-sm">Marcus T.</div>
+            <div className="student-sub-sm">Grade 9 · Lincoln High</div>
+            <div className="student-id-sm">ID #4821</div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <div className="sidebar-nav">
+      {NAV.map(section => (
+        <div key={section.section} className="nav-section">
+          {!collapsed && <div className="nav-section-label">{section.section}</div>}
+          {section.items.map(item => (
+            <div
+              key={item.id}
+              className={`nav-item ${active === item.id ? "active" : ""}`}
+              onClick={() => onNav(item.id)}
+              title={collapsed ? item.label : ""}
+            >
+              <span className="nav-icon"><Icon name={item.icon} size={14} /></span>
+              {!collapsed && <>
+                <span className="nav-label">{item.label}</span>
+                {item.badge && <span className="nav-badge">{item.badge}</span>}
+                {item.dot && <span className="nav-dot"></span>}
+              </>}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+
+    <div className="sidebar-user">
+      <div className="user-avatar">KR</div>
+      {!collapsed && (
+        <div className="user-info">
+          <div className="user-name">K. Reyes</div>
+          <div><span className="user-role-pill">RN · Lincoln High</span></div>
+          <div className="session-indicator">
+            <div className="session-dot"></div>
+            Session active
+          </div>
+        </div>
+      )}
+    </div>
+  </nav>
+);
+
+// ─── APP ──────────────────────────────────────────────────────
+const App = () => {
+  const [page, setPage] = useState("dashboard");
+  const [collapsed, setCollapsed] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
+  const renderScreen = () => {
+    switch (page) {
+      case "dashboard": return <ScreenDashboard />;
+      case "documents": return <ScreenDocuments />;
+      case "audit": return <ScreenAudit />;
+      case "transfers": return <ScreenTransfers onOpenModal={() => setShowModal(true)} />;
+      default: return <PlaceholderScreen title={PAGE_TITLES[page] || page} />;
+    }
+  };
+
+  return (
+    <div className="layout">
+      <Sidebar
+        active={page}
+        onNav={p => { setPage(p); setShowModal(false); }}
+        collapsed={collapsed}
+        onToggle={() => setCollapsed(c => !c)}
+      />
+      <div className="main-wrapper">
+        <header className="header">
+          <span className="header-title">{PAGE_TITLES[page] || page}</span>
+          <div className="header-actions">
+            <div className="notif-btn">
+              <Icon name="bell" size={15} color="#6B7280" />
+              <div className="notif-badge">3</div>
+            </div>
+            <div className="header-avatar">KR</div>
+          </div>
+        </header>
+        <div className={`main-content ${showModal ? "screen-dimmed" : ""}`}>
+          {renderScreen()}
+        </div>
+      </div>
+
+      {showModal && (
+        <TransferModal onClose={() => setShowModal(false)} />
+      )}
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
